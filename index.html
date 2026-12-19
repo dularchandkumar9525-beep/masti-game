@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>AR Masti Prank Game</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; user-select: none; }
+        body { background: #000; overflow: hidden; font-family: sans-serif; height: 100vh; width: 100vw; }
+
+        /* Live Back Camera */
+        #camera {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            object-fit: cover;
+            z-index: 1;
+        }
+
+        /* Side Character Popup */
+        #character {
+            position: fixed;
+            bottom: 85px;
+            right: -320px; /* Shuru mein chhupa rahega */
+            width: 190px;
+            z-index: 3;
+            transition: right 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            text-align: center;
+        }
+        #character.show { right: 10px; }
+        #char-emoji { font-size: 110px; filter: drop-shadow(0 0 10px rgba(0,0,0,0.8)); }
+        #char-img {
+            display: none;
+            max-width: 180px;
+            max-height: 220px;
+            object-fit: contain;
+            filter: drop-shadow(0 4px 10px rgba(0,0,0,0.7));
+            margin: 0 auto;
+        }
+        #dialogue {
+            background: white;
+            color: black;
+            padding: 8px 12px;
+            border-radius: 15px;
+            font-weight: bold;
+            font-size: 14px;
+            margin-bottom: 6px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+        }
+
+        /* Shooting Mode Crosshair & Effects */
+        #crosshair {
+            display: none;
+            position: fixed;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 50px;
+            color: rgba(255, 0, 0, 0.85);
+            z-index: 4;
+            pointer-events: none;
+        }
+        .bullet-mark {
+            position: fixed;
+            font-size: 40px;
+            transform: translate(-50%, -50%);
+            z-index: 2;
+            pointer-events: none;
+            animation: pop 0.15s ease-out;
+        }
+        @keyframes pop {
+            0% { transform: translate(-50%, -50%) scale(2); opacity: 1; }
+            100% { transform: translate(-50%, -50%) scale(1); opacity: 0.9; }
+        }
+        #flash {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(255, 255, 200, 0.4);
+            z-index: 5;
+            pointer-events: none;
+            display: none;
+        }
+
+        /* Controls Bar */
+        .controls {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 10;
+            display: flex;
+            gap: 8px;
+            width: 96%;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        button {
+            padding: 12px 14px;
+            font-size: 13px;
+            font-weight: bold;
+            border: none;
+            border-radius: 30px;
+            color: white;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+        }
+        #btn-char { background: #ff4757; }
+        #btn-mode { background: #1e90ff; }
+        #btn-clear { background: #57606f; display: none; }
+        #btn-settings {
+            position: fixed;
+            top: 16px;
+            right: 16px;
+            z-index: 12;
+            background: rgba(0, 0, 0, 0.65);
+            font-size: 18px;
+            padding: 10px 14px;
+            border: 1px solid rgba(255,255,255,0.3);
+        }
+
+        /* Settings Panel (Modal) */
+        #settings-panel {
+            display: none;
+            position: fixed;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(20, 20, 20, 0.95);
+            color: white;
+            padding: 20px;
+            border-radius: 16px;
+            width: 88%;
+            max-width: 340px;
+            z-index: 20;
+            border: 1px solid #444;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.8);
+        }
+        #settings-panel h3 { margin-bottom: 14px; text-align: center; font-size: 18px; }
+        .setting-group { margin-bottom: 14px; }
+        .setting-group label { display: block; font-size: 13px; margin-bottom: 6px; color: #ddd; }
+        .setting-group input[type="file"],
+        .setting-group input[type="text"] {
+            width: 100%;
+            padding: 8px;
+            border-radius: 8px;
+            border: 1px solid #555;
+            background: #2f3542;
+            color: white;
+            font-size: 13px;
+        }
+        #btn-save-close {
+            width: 100%;
+            background: #2ed573;
+            margin-top: 6px;
+        }
+    </style>
+</head>
+<body>
+
+    <video id="camera" autoplay playsinline muted></video>
+    <div id="flash"></div>
+    <div id="crosshair">⌖</div>
+
+    <!-- Top Right Settings Button -->
+    <button id="btn-settings" onclick="toggleSettings()">⚙️</button>
+
+    <!-- Custom Photo / Audio Settings Panel -->
+    <div id="settings-panel">
+        <h3>⚙️ Apna Character Set Karo</h3>
+
+        <div class="setting-group">
+            <label>Character Photo chuno (PNG / JPG / GIF):</label>
+            <input type="file" id="img-input" accept="image/*">
+        </div>
+
+        <div class="setting-group">
+            <label>Funny Audio / Dialogue chuno (MP3 / WAV):</label>
+            <input type="file" id="audio-input" accept="audio/*">
+        </div>
+
+        <div class="setting-group">
+            <label>Character ka Dialogue (Text):</label>
+            <input type="text" id="text-input" placeholder="Jaise: Oye! Kya dekh raha hai?">
+        </div>
+
+        <button id="btn-save-close" onclick="toggleSettings()">Save & Band Karo</button>
+    </div>
+
+    <!-- Mode 1 Character -->
+    <div id="character">
+        <div id="dialogue">Oye Hero! Kya dekh raha hai?</div>
+        <div id="char-emoji">🤬</div>
+        <img id="char-img" src="" alt="Character">
+    </div>
+
+    <!-- Bottom Buttons -->
+    <div class="controls">
+        <button id="btn-char" onclick="triggerCharacter()">1. Character Bulao</button>
+        <button id="btn-mode" onclick="toggleShootMode()">2. Shooting Mode</button>
+        <button id="btn-clear" onclick="clearMarks()">Clear</button>
+    </div>
+
+    <script>
+        const video = document.getElementById('camera');
+        const character = document.getElementById('character');
+        const dialogue = document.getElementById('dialogue');
+        const charEmoji = document.getElementById('char-emoji');
+        const charImg = document.getElementById('char-img');
+        const crosshair = document.getElementById('crosshair');
+        const flash = document.getElementById('flash');
+        const btnMode = document.getElementById('btn-mode');
+        const btnClear = document.getElementById('btn-clear');
+        const settingsPanel = document.getElementById('settings-panel');
+
+        const imgInput = document.getElementById('img-input');
+        const audioInput = document.getElementById('audio-input');
+        const textInput = document.getElementById('text-input');
+
+        let shootMode = false;
+        let customAudioUrl = null;
+        let currentAudio = null;
+
+        const defaultLines = [
+            "Oye! Camera mere upar mat ghuma!",
+            "Chup chap phone band kar de!",
+            "Bada aaya video banane wala!",
+            "Bhaag yahan se, nahi toh..."
+        ];
+
+        // Start Back Camera
+        navigator.mediaDevices.getUserMedia({
+            video: { facingMode: { ideal: "environment" } },
+            audio: false
+        }).then(stream => {
+            video.srcObject = stream;
+        }).catch(err => {
+            alert("Camera permission do ya HTTPS par open karo! Error: " + err.message);
+        });
+
+        // Open / Close Settings
+        function toggleSettings() {
+            settingsPanel.style.display = settingsPanel.style.display === 'block' ? 'none' : 'block';
+        }
+
+        // Handle Custom Image Upload
+        imgInput.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = (ev) => {
+                    charImg.src = ev.target.result;
+                    charImg.style.display = 'block';
+                    charEmoji.style.display = 'none';
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+
+        // Handle Custom Audio Upload
+        audioInput.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (file) {
+                if (customAudioUrl) URL.revokeObjectURL(customAudioUrl);
+                customAudioUrl = URL.createObjectURL(file);
+            }
+        });
+
+        // Mode 1: Character popup & dialogue
+        function triggerCharacter() {
+            const customText = textInput.value.trim();
+            if (customText !== "") {
+                dialogue.innerText = customText;
+            } else {
+                dialogue.innerText = defaultLines[Math.floor(Math.random() * defaultLines.length)];
+            }
+
+            character.classList.add('show');
+
+            // Play custom audio if uploaded, else default beep sound
+            if (customAudioUrl) {
+                if (currentAudio) {
+                    currentAudio.pause();
+                    currentAudio.currentTime = 0;
+                }
+                currentAudio = new Audio(customAudioUrl);
+                currentAudio.play();
+            } else {
+                playSound(300, 120, 0.25, 'sawtooth');
+            }
+
+            setTimeout(() => {
+                character.classList.remove('show');
+            }, 3000);
+        }
+
+        // Toggle Mode 2: Shooting Mode
+        function toggleShootMode() {
+            shootMode = !shootMode;
+            if (shootMode) {
+                crosshair.style.display = 'block';
+                btnClear.style.display = 'inline-block';
+                btnMode.style.background = '#2ed573';
+                btnMode.innerText = 'Shooting: ON';
+            } else {
+                crosshair.style.display = 'none';
+                btnClear.style.display = 'none';
+                btnMode.style.background = '#1e90ff';
+                btnMode.innerText = '2. Shooting Mode';
+            }
+        }
+
+        // Tap anywhere to fire in Shooting Mode
+        document.body.addEventListener('click', (e) => {
+            if (!shootMode || e.target.closest('button') || e.target.closest('#settings-panel')) return;
+
+            flash.style.display = 'block';
+            setTimeout(() => flash.style.display = 'none', 70);
+
+            playSound(600, 80, 0.12, 'square');
+
+            const mark = document.createElement('div');
+            mark.className = 'bullet-mark';
+            mark.innerText = '💥';
+            mark.style.left = e.clientX + 'px';
+            mark.style.top = e.clientY + 'px';
+            document.body.appendChild(mark);
+        });
+
+        function clearMarks() {
+            document.querySelectorAll('.bullet-mark').forEach(el => el.remove());
+        }
+
+        // Built-in Sound Generator
+        function playSound(startFreq, endFreq, duration, type) {
+            const ctx = new (window.AudioContext || window.webkitAudioContext)();
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(startFreq, ctx.currentTime);
+            osc.frequency.exponentialRampToValueAtTime(endFreq, ctx.currentTime + duration);
+            gain.gain.setValueAtTime(0.3, ctx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + duration);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start();
+            osc.stop(ctx.currentTime + duration);
+        }
+    </script>
+</body>
+</html>
