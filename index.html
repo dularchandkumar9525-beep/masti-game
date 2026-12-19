@@ -3,13 +3,33 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>AR Masti Prank Game Pro</title>
+    <title>AR Masti Prank Game 18+ GOD MODE</title>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
         body { background: #000; overflow: hidden; font-family: sans-serif; height: 100vh; width: 100vw; }
 
-        /* Screen Shake Effect */
-        .shake-screen { animation: screenShake 0.2s ease-in-out; }
+        /* 18+ Age Gate */
+        #age-gate {
+            position: fixed; inset: 0; background: rgba(10, 10, 12, 0.98);
+            z-index: 100; display: flex; flex-direction: column;
+            align-items: center; justify-content: center; text-align: center;
+            padding: 25px; color: #fff;
+        }
+        #age-gate .badge-18 {
+            font-size: 48px; font-weight: 900; color: #ff4757;
+            border: 4px solid #ff4757; border-radius: 50%;
+            width: 110px; height: 110px; display: flex;
+            align-items: center; justify-content: center;
+            margin-bottom: 18px; box-shadow: 0 0 25px rgba(255, 71, 87, 0.5);
+        }
+        #age-gate h2 { font-size: 22px; margin-bottom: 10px; color: #ff6b81; }
+        #age-gate p { font-size: 14px; color: #ccc; max-width: 300px; margin-bottom: 24px; line-height: 1.5; }
+        .age-btns { display: flex; gap: 12px; }
+        #btn-enter-18 { background: #ff4757; padding: 12px 22px; font-size: 15px; border-radius: 30px; }
+        #btn-exit-18 { background: #2f3542; padding: 12px 18px; font-size: 15px; border-radius: 30px; }
+
+        /* Screen Shake & Disco */
+        .shake-screen { animation: screenShake 0.18s ease-in-out; }
         @keyframes screenShake {
             0% { transform: translate(0, 0); }
             25% { transform: translate(-8px, 6px); }
@@ -17,220 +37,296 @@
             75% { transform: translate(-6px, -4px); }
             100% { transform: translate(0, 0); }
         }
+        #disco-overlay {
+            display: none; position: fixed; inset: 0; z-index: 4;
+            pointer-events: none; mix-blend-mode: overlay;
+            animation: discoFlash 0.25s infinite;
+        }
+        @keyframes discoFlash {
+            0% { background: rgba(255, 0, 80, 0.55); }
+            33% { background: rgba(0, 255, 180, 0.55); }
+            66% { background: rgba(255, 220, 0, 0.55); }
+            100% { background: rgba(80, 0, 255, 0.55); }
+        }
 
-        /* Live Back Camera */
+        /* Live Camera + Filters + Zoom */
         #camera {
-            position: fixed;
-            top: 0; left: 0;
-            width: 100%; height: 100%;
-            object-fit: cover;
-            z-index: 1;
+            position: fixed; top: 0; left: 0;
+            width: 100%; height: 100%; object-fit: cover; z-index: 1;
+            transition: transform 0.15s ease-out, filter 0.25s ease;
+        }
+        #camera.mirror { transform: scaleX(-1) scale(var(--zoom, 1)); }
+        #camera:not(.mirror) { transform: scale(var(--zoom, 1)); }
+        #camera.filter-night { filter: sepia(100%) hue-rotate(70deg) saturate(300%) contrast(1.25); }
+        #camera.filter-horror { filter: contrast(1.5) brightness(0.75) sepia(40%) hue-rotate(-40deg) saturate(250%); }
+        #camera.filter-bw { filter: grayscale(100%) contrast(1.6); }
+
+        /* Countdown Overlay */
+        #countdown {
+            display: none; position: fixed; top: 50%; left: 50%;
+            transform: translate(-50%, -50%); z-index: 30;
+            font-size: 110px; font-weight: 900; color: #ff4757;
+            text-shadow: 0 0 30px #000, 0 0 60px #ff4757;
+            pointer-events: none;
         }
 
-        /* Score Counter */
-        #score-board {
-            position: fixed;
-            top: 16px;
-            left: 16px;
-            z-index: 12;
-            background: rgba(0, 0, 0, 0.7);
-            color: #fff;
-            padding: 8px 14px;
-            border-radius: 20px;
-            font-size: 15px;
-            font-weight: bold;
-            border: 1px solid rgba(255,255,255,0.3);
+        /* Emoji Rain */
+        .rain-emoji {
+            position: fixed; top: -50px; z-index: 15; font-size: 32px;
+            pointer-events: none; animation: fallDown 2.2s linear forwards;
         }
-        #score-board span { color: #2ed573; }
+        @keyframes fallDown {
+            to { transform: translateY(110vh) rotate(360deg); opacity: 0.2; }
+        }
 
-        /* Character Container - Walk & Hit Animations */
+        /* Zoom Control */
+        #zoom-wrap {
+            position: fixed; right: 12px; top: 50%; transform: translateY(-50%);
+            z-index: 12; display: flex; flex-direction: column; align-items: center;
+            gap: 6px; background: rgba(0,0,0,0.55); padding: 8px 6px;
+            border-radius: 20px; border: 1px solid rgba(255,255,255,0.25);
+        }
+        #zoom-wrap span { color: #fff; font-size: 11px; font-weight: bold; }
+        #zoom-slider {
+            writing-mode: bt-lr; -webkit-appearance: slider-vertical;
+            width: 8px; height: 95px; accent-color: #2ed573;
+        }
+
+        /* Top HUD */
+        #hud-left {
+            position: fixed; top: 12px; left: 12px; z-index: 12;
+            display: flex; flex-direction: column; gap: 4px;
+        }
+        .hud-pill {
+            background: rgba(0, 0, 0, 0.72); color: #fff;
+            padding: 5px 11px; border-radius: 18px;
+            font-size: 11px; font-weight: bold;
+            border: 1px solid rgba(255,255,255,0.28); width: fit-content;
+        }
+        .hud-pill span { color: #2ed573; }
+        #combo-badge { display: none; background: #ffa502; color: #000; border: none; }
+        #boss-badge { display: none; background: #ff0040; color: #fff; border: none; animation: blink 0.5s infinite; }
+        #auto-badge { display: none; background: rgba(255, 71, 87, 0.92); border: none; animation: blink 1s infinite; }
+        #savage-badge { display: none; background: #e84118; border: none; }
+        @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+
+        /* Top Right Action Buttons */
+        #top-right {
+            position: fixed; top: 12px; right: 10px; z-index: 12;
+            display: flex; gap: 5px; flex-wrap: wrap; max-width: 195px; justify-content: flex-end;
+        }
+        .icon-btn {
+            background: rgba(0, 0, 0, 0.72); font-size: 15px;
+            padding: 7px 9px; border: 1px solid rgba(255,255,255,0.3);
+            border-radius: 50%;
+        }
+        .icon-btn.active { background: #ff4757; border-color: #fff; }
+
+        /* Character Container */
         #character {
-            position: fixed;
-            bottom: 90px;
-            right: -320px;
-            width: 190px;
-            z-index: 3;
-            text-align: center;
-            cursor: pointer;
+            position: fixed; width: 190px; z-index: 3;
+            text-align: center; cursor: pointer; display: none;
         }
-        #character.show {
-            right: 10px;
-            animation: walkIn 0.8s ease-out forwards;
+        #character.boss-size { transform: scale(1.28); }
+        #character.moving {
+            animation: patrol 2.1s ease-in-out infinite alternate !important;
         }
-        @keyframes walkIn {
-            0% { right: -320px; transform: translateY(0px) rotate(0deg); }
-            20% { transform: translateY(-18px) rotate(-6deg); }
-            40% { transform: translateY(0px) rotate(6deg); }
-            60% { transform: translateY(-15px) rotate(-5deg); }
-            80% { transform: translateY(0px) rotate(4deg); }
-            100% { right: 10px; transform: translateY(0px) rotate(0deg); }
+        @keyframes patrol {
+            0% { transform: translateX(-34vw); }
+            100% { transform: translateX(34vw); }
         }
 
-        /* Hit / Fall Reaction */
-        #character.hit {
-            animation: hitAndFall 0.65s ease-in forwards !important;
+        /* Entry Animations */
+        #character.enter-right { display: block; bottom: 135px; right: 10px; left: auto; top: auto; animation: walkRight 0.7s ease-out forwards; }
+        @keyframes walkRight {
+            0% { right: -260px; transform: translateY(0) rotate(0); }
+            30% { transform: translateY(-16px) rotate(-6deg); }
+            60% { transform: translateY(0) rotate(6deg); }
+            100% { right: 10px; transform: translateY(0) rotate(0); }
         }
+        #character.enter-left { display: block; bottom: 135px; left: 10px; right: auto; top: auto; animation: walkLeft 0.7s ease-out forwards; }
+        @keyframes walkLeft {
+            0% { left: -260px; transform: translateY(0) rotate(0); }
+            30% { transform: translateY(-16px) rotate(6deg); }
+            60% { transform: translateY(0) rotate(-6deg); }
+            100% { left: 10px; transform: translateY(0) rotate(0); }
+        }
+        #character.enter-bottom { display: block; bottom: 130px; left: 50%; margin-left: -95px; right: auto; top: auto; animation: popBottom 0.55s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; }
+        @keyframes popBottom { 0% { bottom: -280px; } 100% { bottom: 130px; } }
+        #character.enter-top { display: block; top: 68px; left: 50%; margin-left: -95px; right: auto; bottom: auto; transform: rotate(180deg); animation: dropTop 0.55s ease-out forwards; }
+        @keyframes dropTop { 0% { top: -280px; } 100% { top: 68px; } }
+
+        /* Hit Shake & KO Fall */
+        #character.hurt { animation: hurtShake 0.22s ease-in-out !important; }
+        @keyframes hurtShake {
+            0%, 100% { filter: brightness(1); transform: scale(1); }
+            50% { filter: brightness(2.6) saturate(2); transform: scale(1.12) rotate(-10deg); }
+        }
+        #character.hit { animation: hitAndFall 0.6s ease-in forwards !important; }
         @keyframes hitAndFall {
-            0% { transform: scale(1.1) rotate(0deg); filter: brightness(2) hue-rotate(-30deg); }
-            25% { transform: scale(1.15) rotate(-25deg) translateX(20px); }
-            100% { transform: translateY(350px) rotate(90deg) scale(0.7); opacity: 0; }
+            0% { transform: scale(1.15) rotate(0deg); filter: brightness(2.5); }
+            25% { transform: scale(1.2) rotate(-25deg); }
+            100% { transform: translateY(380px) rotate(95deg) scale(0.6); opacity: 0; }
         }
 
-        #char-emoji { font-size: 110px; filter: drop-shadow(0 0 10px rgba(0,0,0,0.8)); }
+        /* Health Bar */
+        #hp-bar-wrap {
+            width: 110px; height: 10px; background: rgba(0,0,0,0.7);
+            border: 1px solid white; border-radius: 6px; margin: 0 auto 5px auto; overflow: hidden;
+        }
+        #hp-bar { width: 100%; height: 100%; background: #2ed573; transition: width 0.2s, background 0.2s; }
+
+        #char-emoji { font-size: 100px; filter: drop-shadow(0 0 10px rgba(0,0,0,0.8)); }
         #char-img {
-            display: none;
-            max-width: 180px;
-            max-height: 220px;
-            object-fit: contain;
-            filter: drop-shadow(0 4px 10px rgba(0,0,0,0.7));
-            margin: 0 auto;
+            display: none; max-width: 170px; max-height: 200px;
+            object-fit: contain; filter: drop-shadow(0 4px 10px rgba(0,0,0,0.7)); margin: 0 auto;
         }
         #dialogue {
-            background: white;
-            color: black;
-            padding: 8px 12px;
-            border-radius: 15px;
-            font-weight: bold;
-            font-size: 14px;
-            margin-bottom: 6px;
-            box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+            background: white; color: black; padding: 7px 11px;
+            border-radius: 14px; font-weight: bold; font-size: 13px;
+            margin-bottom: 5px; box-shadow: 0 4px 10px rgba(0,0,0,0.5);
         }
 
-        /* Shooting Mode Crosshair & Effects */
+        /* Crosshair & Flash */
         #crosshair {
-            display: none;
-            position: fixed;
-            top: 50%; left: 50%;
-            transform: translate(-50%, -50%);
-            font-size: 55px;
-            color: rgba(255, 0, 0, 0.85);
-            z-index: 4;
-            pointer-events: none;
+            display: none; position: fixed; top: 50%; left: 50%;
+            transform: translate(-50%, -50%); font-size: 55px;
+            color: rgba(255, 0, 0, 0.85); z-index: 4; pointer-events: none;
         }
         .bullet-mark {
-            position: fixed;
-            font-size: 40px;
-            transform: translate(-50%, -50%);
-            z-index: 2;
-            pointer-events: none;
-            animation: pop 0.15s ease-out;
+            position: fixed; font-size: 42px; transform: translate(-50%, -50%);
+            z-index: 2; pointer-events: none; animation: pop 0.15s ease-out;
+        }
+        .crack-mark {
+            position: fixed; font-size: 62px; transform: translate(-50%, -50%);
+            z-index: 2; pointer-events: none; opacity: 0.9;
         }
         @keyframes pop {
-            0% { transform: translate(-50%, -50%) scale(2.2); opacity: 1; }
-            100% { transform: translate(-50%, -50%) scale(1); opacity: 0.9; }
+            0% { transform: translate(-50%, -50%) scale(2.4); opacity: 1; }
+            100% { transform: translate(-50%, -50%) scale(1); opacity: 0.92; }
         }
         #flash {
-            position: fixed;
-            top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(255, 255, 180, 0.45);
-            z-index: 5;
-            pointer-events: none;
-            display: none;
+            position: fixed; inset: 0; background: rgba(255, 255, 180, 0.45);
+            z-index: 5; pointer-events: none; display: none;
         }
 
-        /* Controls Bar */
+        /* Quick Soundboard Strip */
+        #soundboard {
+            position: fixed; bottom: 66px; left: 50%; transform: translateX(-50%);
+            z-index: 10; display: flex; gap: 5px;
+            background: rgba(0,0,0,0.68); padding: 5px 9px;
+            border-radius: 25px; border: 1px solid rgba(255,255,255,0.2);
+        }
+        .sb-btn {
+            background: #2f3542; padding: 6px 9px; font-size: 15px;
+            border-radius: 20px; box-shadow: none;
+        }
+
+        /* Weapon Selector */
+        #weapon-bar {
+            display: none; position: fixed; bottom: 112px; left: 50%;
+            transform: translateX(-50%); z-index: 10;
+            background: rgba(0,0,0,0.75); padding: 5px 10px;
+            border-radius: 25px; gap: 6px; border: 1px solid rgba(255,255,255,0.25);
+        }
+        .w-btn {
+            background: transparent; border: 2px solid transparent;
+            font-size: 19px; padding: 4px 8px; border-radius: 20px; box-shadow: none;
+        }
+        .w-btn.active { border-color: #2ed573; background: rgba(46, 213, 115, 0.25); }
+
+        /* Bottom Controls */
         .controls {
-            position: fixed;
-            bottom: 20px;
-            left: 50%;
-            transform: translateX(-50%);
-            z-index: 10;
-            display: flex;
-            gap: 8px;
-            width: 96%;
-            justify-content: center;
-            flex-wrap: wrap;
+            position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%);
+            z-index: 10; display: flex; gap: 6px; width: 98%;
+            justify-content: center; flex-wrap: wrap;
         }
         button {
-            padding: 12px 14px;
-            font-size: 13px;
-            font-weight: bold;
-            border: none;
-            border-radius: 30px;
-            color: white;
-            cursor: pointer;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+            padding: 10px 12px; font-size: 12px; font-weight: bold;
+            border: none; border-radius: 30px; color: white;
+            cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,0.5);
         }
         #btn-char { background: #ff4757; }
+        #btn-beep { background: #ff9f43; }
         #btn-mode { background: #1e90ff; }
         #btn-clear { background: #57606f; display: none; }
-        #btn-settings {
-            position: fixed;
-            top: 16px;
-            right: 16px;
-            z-index: 12;
-            background: rgba(0, 0, 0, 0.7);
-            font-size: 18px;
-            padding: 8px 13px;
-            border: 1px solid rgba(255,255,255,0.3);
-        }
 
-        /* Settings Panel (Modal) */
+        /* Settings Panel */
         #settings-panel {
-            display: none;
-            position: fixed;
-            top: 50%; left: 50%;
-            transform: translate(-50%, -50%);
-            background: rgba(20, 20, 20, 0.96);
-            color: white;
-            padding: 20px;
-            border-radius: 16px;
-            width: 90%;
-            max-width: 350px;
-            z-index: 20;
-            border: 1px solid #444;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.8);
-            max-height: 85vh;
-            overflow-y: auto;
+            display: none; position: fixed; top: 50%; left: 50%;
+            transform: translate(-50%, -50%); background: rgba(18, 18, 18, 0.97);
+            color: white; padding: 18px; border-radius: 16px;
+            width: 90%; max-width: 350px; z-index: 20;
+            border: 1px solid #444; box-shadow: 0 10px 30px rgba(0,0,0,0.85);
+            max-height: 85vh; overflow-y: auto;
         }
-        #settings-panel h3 { margin-bottom: 14px; text-align: center; font-size: 18px; }
-        .setting-group { margin-bottom: 14px; }
-        .setting-group label { display: block; font-size: 13px; margin-bottom: 6px; color: #ddd; }
+        #settings-panel h3 { margin-bottom: 12px; text-align: center; font-size: 17px; }
+        .setting-group { margin-bottom: 12px; }
+        .setting-group label { display: block; font-size: 12px; margin-bottom: 5px; color: #ddd; }
         .setting-group input[type="file"],
         .setting-group input[type="text"] {
-            width: 100%;
-            padding: 8px;
-            border-radius: 8px;
-            border: 1px solid #555;
-            background: #2f3542;
-            color: white;
+            width: 100%; padding: 8px; border-radius: 8px;
+            border: 1px solid #555; background: #2f3542; color: white; font-size: 13px;
+        }
+        .toggle-row {
+            display: flex; align-items: center; justify-content: space-between;
+            background: #2f3542; padding: 9px 11px; border-radius: 10px; margin-bottom: 7px;
             font-size: 13px;
         }
-        #audio-count {
-            font-size: 12px;
-            color: #2ed573;
-            margin-top: 6px;
-            font-weight: bold;
-        }
-        #btn-clear-audios {
-            background: #ff6b81;
-            font-size: 11px;
-            padding: 6px 10px;
-            margin-top: 6px;
-            display: none;
-        }
-        #btn-save-close {
-            width: 100%;
-            background: #2ed573;
-            margin-top: 8px;
-        }
+        #audio-count { font-size: 12px; color: #2ed573; margin-top: 5px; font-weight: bold; }
+        #btn-clear-audios { background: #ff6b81; font-size: 11px; padding: 6px 10px; margin-top: 5px; display: none; }
+        #btn-save-close { width: 100%; background: #2ed573; margin-top: 6px; }
     </style>
 </head>
 <body>
 
+    <!-- 18+ Age Gate -->
+    <div id="age-gate">
+        <div class="badge-18">18+</div>
+        <h2>Adult Prank & Roast GOD MODE</h2>
+        <p>Live filters, zoom, torch, countdown bomb, emoji rain, Boss Mode aur custom 10+ audio clips!</p>
+        <div class="age-btns">
+            <button id="btn-enter-18" onclick="acceptAge()">Haan, 18+ Hoon</button>
+            <button id="btn-exit-18" onclick="exitAge()">Bahar Jao</button>
+        </div>
+    </div>
+
     <video id="camera" autoplay playsinline muted></video>
+    <canvas id="snap-canvas" style="display:none;"></canvas>
+    <div id="disco-overlay"></div>
     <div id="flash"></div>
     <div id="crosshair">⌖</div>
+    <div id="countdown">3</div>
 
-    <!-- Score Counter -->
-    <div id="score-board">Hits: <span id="score">0</span></div>
+    <!-- Top Left HUD -->
+    <div id="hud-left">
+        <div class="hud-pill">KOs: <span id="score">0</span> | Best: <span id="best-score">0</span></div>
+        <div class="hud-pill" id="filter-badge">CAM: NORMAL</div>
+        <div class="hud-pill" id="boss-badge">👑 BOSS MODE!</div>
+        <div class="hud-pill" id="combo-badge">COMBO x2!</div>
+        <div class="hud-pill" id="auto-badge">AUTO PRANK ON</div>
+        <div class="hud-pill" id="savage-badge">🔥 18+ SAVAGE</div>
+    </div>
 
-    <!-- Top Right Settings Button -->
-    <button id="btn-settings" onclick="toggleSettings()">⚙️</button>
+    <!-- Top Right Tools -->
+    <div id="top-right">
+        <button class="icon-btn" id="btn-torch" onclick="toggleTorch()" title="Torch">🔦</button>
+        <button class="icon-btn" onclick="cycleFilter()" title="Filter">🎭</button>
+        <button class="icon-btn" id="btn-disco" onclick="toggleDisco()" title="Disco">⚡</button>
+        <button class="icon-btn" onclick="takeSnapshot()" title="Photo">📸</button>
+        <button class="icon-btn" onclick="switchCamera()" title="Switch Cam">🔄</button>
+        <button class="icon-btn" onclick="toggleSettings()" title="Settings">⚙️</button>
+    </div>
+
+    <!-- Vertical Zoom Slider -->
+    <div id="zoom-wrap">
+        <span id="zoom-label">1.0x</span>
+        <input type="range" id="zoom-slider" min="1" max="3" step="0.1" value="1" oninput="updateZoom(this.value)">
+    </div>
 
     <!-- Settings Panel -->
     <div id="settings-panel">
-        <h3>⚙️ Apna Character & Audio</h3>
+        <h3>⚙️ 18+ GOD MODE Settings</h3>
 
         <div class="setting-group">
             <label>1. Character Photo (PNG / JPG / GIF):</label>
@@ -238,15 +334,34 @@
         </div>
 
         <div class="setting-group">
-            <label>2. Audios chuno (10+ MP3/WAV ek saath ya baari-baari add karo):</label>
+            <label>2. 10+ Audios chuno (Har baar alag bajega):</label>
             <input type="file" id="audio-input" accept="audio/*" multiple>
             <div id="audio-count">Abhi 0 custom audio added hain</div>
             <button id="btn-clear-audios" onclick="clearCustomAudios()">Saare Audios Hatao</button>
         </div>
 
         <div class="setting-group">
-            <label>3. Dialogue Text (optional):</label>
-            <input type="text" id="text-input" placeholder="Jaise: Oye! Kya dekh raha hai?">
+            <label>3. Custom Dialogue Text (optional):</label>
+            <input type="text" id="text-input" placeholder="Apna dialogue likho...">
+        </div>
+
+        <div class="setting-group">
+            <div class="toggle-row">
+                <span>🔥 18+ Savage + Dare Dialogues</span>
+                <input type="checkbox" id="savage-toggle" checked onchange="toggleSavageMode()">
+            </div>
+            <div class="toggle-row">
+                <span>🗣️ Auto-Voice (Phone Bolkar Sunayega)</span>
+                <input type="checkbox" id="tts-toggle" checked>
+            </div>
+            <div class="toggle-row">
+                <span>🏃 Moving Target (Bhaagta rahe)</span>
+                <input type="checkbox" id="move-toggle">
+            </div>
+            <div class="toggle-row">
+                <span>⏱️ Auto Prank Mode (Har 6 sec)</span>
+                <input type="checkbox" id="auto-prank-toggle" onchange="toggleAutoPrank()">
+            </div>
         </div>
 
         <button id="btn-save-close" onclick="toggleSettings()">Save & Band Karo</button>
@@ -254,30 +369,69 @@
 
     <!-- Character -->
     <div id="character">
+        <div id="hp-bar-wrap"><div id="hp-bar"></div></div>
         <div id="dialogue">Oye Hero! Kya dekh raha hai?</div>
         <div id="char-emoji">🤬</div>
         <img id="char-img" src="" alt="Character">
     </div>
 
+    <!-- Weapon Selector -->
+    <div id="weapon-bar">
+        <button class="w-btn active" onclick="selectWeapon('💥', this)">💥</button>
+        <button class="w-btn" onclick="selectWeapon('🩴', this)">🩴</button>
+        <button class="w-btn" onclick="selectWeapon('🍅', this)">🍅</button>
+        <button class="w-btn" onclick="selectWeapon('🕳️', this)">🕳️</button>
+    </div>
+
+    <!-- Quick Soundboard -->
+    <div id="soundboard">
+        <button class="sb-btn" onclick="playHorn()">📢</button>
+        <button class="sb-btn" onclick="playSiren()">🚨</button>
+        <button class="sb-btn" onclick="playSlap()">👋</button>
+        <button class="sb-btn" onclick="playLaugh()">😂</button>
+        <button class="sb-btn" onclick="startCountdownBomb()">💣</button>
+        <button class="sb-btn" onclick="emojiRain()">🎉</button>
+    </div>
+
     <!-- Bottom Controls -->
     <div class="controls">
-        <button id="btn-char" onclick="triggerCharacter()">1. Character Bulao</button>
-        <button id="btn-mode" onclick="toggleShootMode()">2. Shooting Mode</button>
+        <button id="btn-char" onclick="triggerCharacter()">1. Bulao</button>
+        <button id="btn-beep" onclick="playBleep()">🤬 Bleep</button>
+        <button id="btn-mode" onclick="toggleShootMode()">2. Shoot Mode</button>
         <button id="btn-clear" onclick="clearMarks()">Clear</button>
     </div>
 
     <script>
+        const ageGate = document.getElementById('age-gate');
         const video = document.getElementById('camera');
+        const snapCanvas = document.getElementById('snap-canvas');
+        const discoOverlay = document.getElementById('disco-overlay');
+        const btnDisco = document.getElementById('btn-disco');
+        const btnTorch = document.getElementById('btn-torch');
+        const filterBadge = document.getElementById('filter-badge');
+        const zoomLabel = document.getElementById('zoom-label');
+        const countdownEl = document.getElementById('countdown');
         const character = document.getElementById('character');
+        const hpBar = document.getElementById('hp-bar');
         const dialogue = document.getElementById('dialogue');
         const charEmoji = document.getElementById('char-emoji');
         const charImg = document.getElementById('char-img');
         const crosshair = document.getElementById('crosshair');
         const flash = document.getElementById('flash');
         const scoreEl = document.getElementById('score');
+        const bestScoreEl = document.getElementById('best-score');
+        const comboBadge = document.getElementById('combo-badge');
+        const bossBadge = document.getElementById('boss-badge');
+        const weaponBar = document.getElementById('weapon-bar');
         const btnMode = document.getElementById('btn-mode');
         const btnClear = document.getElementById('btn-clear');
         const settingsPanel = document.getElementById('settings-panel');
+        const autoBadge = document.getElementById('auto-badge');
+        const savageBadge = document.getElementById('savage-badge');
+        const autoToggle = document.getElementById('auto-prank-toggle');
+        const savageToggle = document.getElementById('savage-toggle');
+        const ttsToggle = document.getElementById('tts-toggle');
+        const moveToggle = document.getElementById('move-toggle');
 
         const imgInput = document.getElementById('img-input');
         const audioInput = document.getElementById('audio-input');
@@ -285,40 +439,185 @@
         const btnClearAudios = document.getElementById('btn-clear-audios');
         const textInput = document.getElementById('text-input');
 
+        let currentFacing = 'environment';
+        let currentStream = null;
+        let torchOn = false;
+        let filterIdx = 0;
+        const filters = ['', 'filter-night', 'filter-horror', 'filter-bw'];
+        const filterNames = ['NORMAL', 'NIGHT VISION', 'HORROR', 'CARTOON B&W'];
+
         let shootMode = false;
+        let discoOn = false;
+        let selectedWeapon = '💥';
         let score = 0;
+        let bestScore = parseInt(localStorage.getItem('masti_best_ko') || '0', 10);
+        bestScoreEl.innerText = bestScore;
+
+        let combo = 0;
+        let hp = 3;
+        let maxHp = 3;
         let characterVisible = false;
         let hideTimer = null;
-
-        // Multiple Audios Queue
-        let customAudios = []; // Store object URLs
+        let autoInterval = null;
+        let customAudios = [];
         let playedIndices = [];
         let currentAudio = null;
 
-        const defaultLines = [
+        const entryClasses = ['enter-right', 'enter-left', 'enter-bottom', 'enter-top'];
+        const normalLines = [
             "Oye! Camera mere upar mat ghuma!",
             "Chup chap phone band kar de!",
             "Bada aaya video banane wala!",
-            "Bhaag yahan se, nahi toh...",
             "Arre bhai bhai bhai, ruko!"
         ];
+        const savageLines = [
+            "Teri shakal dekh kar camera ka lens toot gaya!",
+            "Itna vella hai kya jo mera game khel raha hai?",
+            "Aukaat mein reh bhai, nahi toh beep ho jayega!",
+            "DARE: Apne crush ko abhi Hi bhej!",
+            "Arey seedha phone rakh de warna bhaag jaunga!",
+            "DARE: Sabse ajeeb selfie kheench kar dost ko bhej!",
+            "Itni beizzati kam thi jo camera bhi on kar liya?"
+        ];
 
-        // Start Back Camera
-        navigator.mediaDevices.getUserMedia({
-            video: { facingMode: { ideal: "environment" } },
-            audio: false
-        }).then(stream => {
-            video.srcObject = stream;
-        }).catch(err => {
-            alert("Camera permission Allow karo! Error: " + err.message);
-        });
+        function acceptAge() {
+            ageGate.style.display = 'none';
+            toggleSavageMode();
+            startCamera();
+        }
+        function exitAge() {
+            document.body.innerHTML = "<div style='color:white;text-align:center;margin-top:40vh;font-family:sans-serif;'><h2>Aapne bahar jana chuna.</h2></div>";
+        }
 
-        // Open / Close Settings
+        function startCamera() {
+            if (currentStream) currentStream.getTracks().forEach(t => t.stop());
+            torchOn = false;
+            btnTorch.classList.remove('active');
+            navigator.mediaDevices.getUserMedia({
+                video: { facingMode: { ideal: currentFacing } }, audio: false
+            }).then(stream => {
+                currentStream = stream;
+                video.srcObject = stream;
+                video.classList.toggle('mirror', currentFacing === 'user');
+            }).catch(err => {
+                alert("Camera permission Allow karo! Error: " + err.message);
+            });
+        }
+
+        function switchCamera() {
+            currentFacing = currentFacing === 'environment' ? 'user' : 'environment';
+            startCamera();
+        }
+
+        async function toggleTorch() {
+            if (!currentStream) return;
+            const track = currentStream.getVideoTracks()[0];
+            if (!track || !track.getCapabilities || !track.getCapabilities().torch) {
+                alert("Is camera mein flash/torch support nahi hai.");
+                return;
+            }
+            try {
+                torchOn = !torchOn;
+                await track.applyConstraints({ advanced: [{ torch: torchOn }] });
+                btnTorch.classList.toggle('active', torchOn);
+            } catch (e) {
+                alert("Torch on nahi hua: " + e.message);
+            }
+        }
+
+        function cycleFilter() {
+            video.classList.remove(...filters.filter(Boolean));
+            filterIdx = (filterIdx + 1) % filters.length;
+            if (filters[filterIdx]) video.classList.add(filters[filterIdx]);
+            filterBadge.innerText = 'CAM: ' + filterNames[filterIdx];
+        }
+
+        function updateZoom(val) {
+            video.style.setProperty('--zoom', val);
+            zoomLabel.innerText = parseFloat(val).toFixed(1) + 'x';
+        }
+
+        function toggleDisco() {
+            discoOn = !discoOn;
+            discoOverlay.style.display = discoOn ? 'block' : 'none';
+            btnDisco.classList.toggle('active', discoOn);
+        }
+
+        function emojiRain() {
+            const icons = ['😂', '🔥', '💥', '💀', '🎉', '🤬'];
+            for (let i = 0; i < 18; i++) {
+                setTimeout(() => {
+                    const el = document.createElement('div');
+                    el.className = 'rain-emoji';
+                    el.innerText = icons[Math.floor(Math.random() * icons.length)];
+                    el.style.left = Math.random() * 92 + 'vw';
+                    document.body.appendChild(el);
+                    setTimeout(() => el.remove(), 2300);
+                }, i * 80);
+            }
+        }
+
+        function startCountdownBomb() {
+            let count = 3;
+            countdownEl.style.display = 'block';
+            countdownEl.innerText = count;
+            playSound(700, 400, 0.15, 'square', 0.3);
+            const timer = setInterval(() => {
+                count--;
+                if (count > 0) {
+                    countdownEl.innerText = count;
+                    playSound(700, 400, 0.15, 'square', 0.3);
+                } else {
+                    clearInterval(timer);
+                    countdownEl.style.display = 'none';
+                    flash.style.display = 'block';
+                    setTimeout(() => flash.style.display = 'none', 150);
+                    if (navigator.vibrate) navigator.vibrate([150, 50, 200]);
+                    playSiren();
+                    emojiRain();
+                    triggerCharacter();
+                }
+            }, 900);
+        }
+
+        function takeSnapshot() {
+            snapCanvas.width = video.videoWidth || 720;
+            snapCanvas.height = video.videoHeight || 1280;
+            const ctx = snapCanvas.getContext('2d');
+            if (currentFacing === 'user') { ctx.translate(snapCanvas.width, 0); ctx.scale(-1, 1); }
+            ctx.drawImage(video, 0, 0, snapCanvas.width, snapCanvas.height);
+            ctx.setTransform(1, 0, 0, 1, 0, 0);
+
+            flash.style.display = 'block';
+            setTimeout(() => flash.style.display = 'none', 100);
+
+            const link = document.createElement('a');
+            link.download = 'masti-prank-' + Date.now() + '.png';
+            link.href = snapCanvas.toDataURL('image/png');
+            link.click();
+        }
+
         function toggleSettings() {
             settingsPanel.style.display = settingsPanel.style.display === 'block' ? 'none' : 'block';
         }
+        function toggleSavageMode() {
+            savageBadge.style.display = savageToggle.checked ? 'block' : 'none';
+        }
+        function selectWeapon(icon, btn) {
+            selectedWeapon = icon;
+            document.querySelectorAll('.w-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+        }
+        function toggleAutoPrank() {
+            if (autoToggle.checked) {
+                autoBadge.style.display = 'block';
+                autoInterval = setInterval(() => { if (!characterVisible) triggerCharacter(); }, 6000);
+            } else {
+                autoBadge.style.display = 'none';
+                clearInterval(autoInterval);
+            }
+        }
 
-        // Handle Custom Image Upload
         imgInput.addEventListener('change', (e) => {
             const file = e.target.files[0];
             if (file) {
@@ -332,156 +631,198 @@
             }
         });
 
-        // Handle Multiple Custom Audio Uploads (10+ supported)
         audioInput.addEventListener('change', (e) => {
-            const files = Array.from(e.target.files);
-            files.forEach(file => {
-                customAudios.push(URL.createObjectURL(file));
-            });
+            Array.from(e.target.files).forEach(file => customAudios.push(URL.createObjectURL(file)));
             updateAudioCount();
-            audioInput.value = ''; // Reset input so user can add more later
+            audioInput.value = '';
         });
 
         function clearCustomAudios() {
             customAudios.forEach(url => URL.revokeObjectURL(url));
-            customAudios = [];
-            playedIndices = [];
+            customAudios = []; playedIndices = [];
             updateAudioCount();
         }
-
         function updateAudioCount() {
             audioCountEl.innerText = `Abhi ${customAudios.length} custom audio added hain`;
             btnClearAudios.style.display = customAudios.length > 0 ? 'inline-block' : 'none';
         }
-
-        // Pick a non-repeating random audio each time
         function getNextAudioUrl() {
             if (customAudios.length === 0) return null;
-            if (playedIndices.length >= customAudios.length) {
-                playedIndices = []; // Sab baj jane ke baad dobara shuru
-            }
-            let available = [];
-            for (let i = 0; i < customAudios.length; i++) {
-                if (!playedIndices.includes(i)) available.push(i);
-            }
-            const pick = available[Math.floor(Math.random() * available.length)];
+            if (playedIndices.length >= customAudios.length) playedIndices = [];
+            let avail = [];
+            for (let i = 0; i < customAudios.length; i++) if (!playedIndices.includes(i)) avail.push(i);
+            const pick = avail[Math.floor(Math.random() * avail.length)];
             playedIndices.push(pick);
             return customAudios[pick];
         }
 
-        // Mode 1: Character walk in & play different audio every time
+        function speakText(text) {
+            if (!ttsToggle.checked || !('speechSynthesis' in window)) return;
+            window.speechSynthesis.cancel();
+            const msg = new SpeechSynthesisUtterance(text);
+            msg.lang = 'hi-IN'; msg.rate = 1.05; msg.pitch = 0.9;
+            window.speechSynthesis.speak(msg);
+        }
+
         function triggerCharacter() {
             if (hideTimer) clearTimeout(hideTimer);
 
-            const customText = textInput.value.trim();
-            dialogue.innerText = customText !== "" ? customText : defaultLines[Math.floor(Math.random() * defaultLines.length)];
+            const isBoss = (score > 0 && score % 3 === 0);
+            maxHp = isBoss ? 5 : 3;
+            hp = maxHp;
+            updateHP();
+            bossBadge.style.display = isBoss ? 'block' : 'none';
+            character.classList.toggle('boss-size', isBoss);
 
-            character.classList.remove('hit');
-            character.classList.remove('show');
-            void character.offsetWidth; // Restart animation
-            character.classList.add('show');
+            const customText = textInput.value.trim();
+            let line = customText !== "" ? customText : (savageToggle.checked ? savageLines : normalLines)[Math.floor(Math.random() * (savageToggle.checked ? savageLines.length : normalLines.length))];
+            if (isBoss) line = "BOSS: " + line;
+            dialogue.innerText = line;
+
+            character.classList.remove('hit', 'hurt', 'moving', ...entryClasses);
+            void character.offsetWidth;
+            const randomEntry = entryClasses[Math.floor(Math.random() * entryClasses.length)];
+            character.classList.add(randomEntry);
             characterVisible = true;
+
+            if (moveToggle.checked && (randomEntry === 'enter-bottom' || randomEntry === 'enter-top')) {
+                setTimeout(() => { if (characterVisible) character.classList.add('moving'); }, 600);
+            }
 
             const audioUrl = getNextAudioUrl();
             if (audioUrl) {
-                if (currentAudio) {
-                    currentAudio.pause();
-                    currentAudio.currentTime = 0;
-                }
+                if (currentAudio) { currentAudio.pause(); currentAudio.currentTime = 0; }
                 currentAudio = new Audio(audioUrl);
                 currentAudio.play();
             } else {
-                playSound(280 + Math.random() * 120, 110, 0.25, 'sawtooth');
+                speakText(line);
             }
 
-            hideTimer = setTimeout(() => {
-                if (characterVisible) {
-                    character.classList.remove('show');
-                    characterVisible = false;
-                }
-            }, 3500);
+            hideTimer = setTimeout(() => { if (characterVisible) hideCharacter(); }, 5000);
         }
 
-        // Toggle Shooting Mode
+        function hideCharacter() {
+            characterVisible = false;
+            character.classList.remove(...entryClasses, 'hit', 'hurt', 'moving', 'boss-size');
+            character.style.display = 'none';
+            bossBadge.style.display = 'none';
+        }
+        function updateHP() {
+            const pct = (hp / maxHp) * 100;
+            hpBar.style.width = pct + '%';
+            hpBar.style.background = pct > 60 ? '#2ed573' : pct > 30 ? '#ffa502' : '#ff4757';
+        }
+
         function toggleShootMode() {
             shootMode = !shootMode;
-            if (shootMode) {
-                crosshair.style.display = 'block';
-                btnClear.style.display = 'inline-block';
-                btnMode.style.background = '#2ed573';
-                btnMode.innerText = 'Shooting: ON';
-            } else {
-                crosshair.style.display = 'none';
-                btnClear.style.display = 'none';
-                btnMode.style.background = '#1e90ff';
-                btnMode.innerText = '2. Shooting Mode';
-            }
+            crosshair.style.display = shootMode ? 'block' : 'none';
+            weaponBar.style.display = shootMode ? 'flex' : 'none';
+            btnClear.style.display = shootMode ? 'inline-block' : 'none';
+            btnMode.style.background = shootMode ? '#2ed573' : '#1e90ff';
+            btnMode.innerText = shootMode ? 'Shoot: ON' : '2. Shoot Mode';
         }
 
-        // Shooting & Character Hit Logic
-        document.body.addEventListener('click', (e) => {
-            if (!shootMode || e.target.closest('button') || e.target.closest('#settings-panel')) return;
+        function playBleep() {
+            if (navigator.vibrate) navigator.vibrate(120);
+            playSound(1000, 1000, 0.5, 'sine', 0.4);
+        }
+        function playHorn() {
+            if (navigator.vibrate) navigator.vibrate([80, 40, 80]);
+            playSound(440, 420, 0.35, 'sawtooth', 0.35);
+            setTimeout(() => playSound(440, 400, 0.35, 'sawtooth', 0.3), 180);
+        }
+        function playSiren() {
+            playSound(600, 1200, 0.35, 'sine', 0.35);
+            setTimeout(() => playSound(1200, 600, 0.35, 'sine', 0.35), 350);
+        }
+        function playSlap() {
+            if (navigator.vibrate) navigator.vibrate(90);
+            playSound(250, 50, 0.1, 'square', 0.4);
+        }
+        function playLaugh() {
+            speakText("Ha ha ha ha! Kya masti hai!");
+        }
 
-            // Screen Shake & Flash
+        document.body.addEventListener('click', (e) => {
+            if (!shootMode || e.target.closest('button') || e.target.closest('#settings-panel') || e.target.closest('#age-gate') || e.target.closest('#zoom-wrap')) return;
+
+            if (navigator.vibrate) navigator.vibrate(60);
             document.body.classList.remove('shake-screen');
             void document.body.offsetWidth;
             document.body.classList.add('shake-screen');
 
             flash.style.display = 'block';
             setTimeout(() => flash.style.display = 'none', 70);
-
-            // Gun Boom Sound
             playGunSound();
 
-            // Bullet burst mark
             const mark = document.createElement('div');
-            mark.className = 'bullet-mark';
-            mark.innerText = '💥';
+            const isCrack = (selectedWeapon === '🕳️' || (selectedWeapon === '💥' && Math.random() < 0.35));
+            mark.className = isCrack ? 'crack-mark' : 'bullet-mark';
+            mark.innerText = isCrack ? '🕸️' : selectedWeapon;
             mark.style.left = e.clientX + 'px';
             mark.style.top = e.clientY + 'px';
             document.body.appendChild(mark);
 
-            // Check if Character was hit!
             if (characterVisible && e.target.closest('#character')) {
-                score++;
-                scoreEl.innerText = score;
-                characterVisible = false;
-                if (hideTimer) clearTimeout(hideTimer);
-                if (currentAudio) currentAudio.pause();
+                hp--; combo++;
+                updateHP();
+                if (combo >= 2) {
+                    comboBadge.style.display = 'block';
+                    comboBadge.innerText = `COMBO x${combo}!`;
+                }
 
-                dialogue.innerText = "Aaaah! Lag gayi! 😭";
-                character.classList.add('hit');
-                playSound(500, 90, 0.4, 'sawtooth'); // Fall sound
+                if (hp > 0) {
+                    dialogue.innerText = hp === 1 ? "Bas kar bhai! 😩" : "Oye! Mat maar!";
+                    character.classList.remove('hurt');
+                    void character.offsetWidth;
+                    character.classList.add('hurt');
+                    playSound(450, 200, 0.15, 'sawtooth', 0.3);
+                } else {
+                    score++;
+                    scoreEl.innerText = score;
+                    if (score > bestScore) {
+                        bestScore = score;
+                        bestScoreEl.innerText = bestScore;
+                        localStorage.setItem('masti_best_ko', String(bestScore));
+                    }
+                    const wasBoss = (maxHp === 5);
+                    characterVisible = false;
+                    if (hideTimer) clearTimeout(hideTimer);
+                    if (currentAudio) currentAudio.pause();
 
-                setTimeout(() => {
-                    character.classList.remove('show', 'hit');
-                }, 700);
+                    dialogue.innerText = wasBoss ? "BOSS KO! 🎉" : "KO! Main gaya! 💀";
+                    character.classList.add('hit');
+                    if (wasBoss) emojiRain();
+                    if (navigator.vibrate) navigator.vibrate([100, 50, 150]);
+                    playSound(520, 80, 0.45, 'sawtooth', 0.35);
+                    setTimeout(hideCharacter, 700);
+                }
+            } else {
+                combo = 0;
+                comboBadge.style.display = 'none';
             }
         });
 
         function clearMarks() {
-            document.querySelectorAll('.bullet-mark').forEach(el => el.remove());
+            document.querySelectorAll('.bullet-mark, .crack-mark').forEach(el => el.remove());
         }
 
-        // Built-in Sound Effects
-        function playSound(startFreq, endFreq, duration, type) {
+        function playSound(startFreq, endFreq, duration, type, vol = 0.3) {
             const ctx = new (window.AudioContext || window.webkitAudioContext)();
             const osc = ctx.createOscillator();
             const gain = ctx.createGain();
             osc.type = type;
             osc.frequency.setValueAtTime(startFreq, ctx.currentTime);
             osc.frequency.exponentialRampToValueAtTime(endFreq, ctx.currentTime + duration);
-            gain.gain.setValueAtTime(0.3, ctx.currentTime);
+            gain.gain.setValueAtTime(vol, ctx.currentTime);
             gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + duration);
-            osc.connect(gain);
-            gain.connect(ctx.destination);
-            osc.start();
-            osc.stop(ctx.currentTime + duration);
+            osc.connect(gain); gain.connect(ctx.destination);
+            osc.start(); osc.stop(ctx.currentTime + duration);
         }
 
         function playGunSound() {
-            playSound(180, 40, 0.15, 'square');
-            setTimeout(() => playSound(600, 120, 0.08, 'sawtooth'), 20);
+            playSound(180, 40, 0.15, 'square', 0.35);
+            setTimeout(() => playSound(600, 120, 0.08, 'sawtooth', 0.25), 20);
         }
     </script>
 </body>
