@@ -3,10 +3,20 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>AR Masti Prank Game</title>
+    <title>AR Masti Prank Game Pro</title>
     <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; user-select: none; }
+        * { margin: 0; padding: 0; box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
         body { background: #000; overflow: hidden; font-family: sans-serif; height: 100vh; width: 100vw; }
+
+        /* Screen Shake Effect */
+        .shake-screen { animation: screenShake 0.2s ease-in-out; }
+        @keyframes screenShake {
+            0% { transform: translate(0, 0); }
+            25% { transform: translate(-8px, 6px); }
+            50% { transform: translate(8px, -6px); }
+            75% { transform: translate(-6px, -4px); }
+            100% { transform: translate(0, 0); }
+        }
 
         /* Live Back Camera */
         #camera {
@@ -17,17 +27,55 @@
             z-index: 1;
         }
 
-        /* Side Character Popup */
+        /* Score Counter */
+        #score-board {
+            position: fixed;
+            top: 16px;
+            left: 16px;
+            z-index: 12;
+            background: rgba(0, 0, 0, 0.7);
+            color: #fff;
+            padding: 8px 14px;
+            border-radius: 20px;
+            font-size: 15px;
+            font-weight: bold;
+            border: 1px solid rgba(255,255,255,0.3);
+        }
+        #score-board span { color: #2ed573; }
+
+        /* Character Container - Walk & Hit Animations */
         #character {
             position: fixed;
-            bottom: 85px;
-            right: -320px; /* Shuru mein chhupa rahega */
+            bottom: 90px;
+            right: -320px;
             width: 190px;
             z-index: 3;
-            transition: right 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
             text-align: center;
+            cursor: pointer;
         }
-        #character.show { right: 10px; }
+        #character.show {
+            right: 10px;
+            animation: walkIn 0.8s ease-out forwards;
+        }
+        @keyframes walkIn {
+            0% { right: -320px; transform: translateY(0px) rotate(0deg); }
+            20% { transform: translateY(-18px) rotate(-6deg); }
+            40% { transform: translateY(0px) rotate(6deg); }
+            60% { transform: translateY(-15px) rotate(-5deg); }
+            80% { transform: translateY(0px) rotate(4deg); }
+            100% { right: 10px; transform: translateY(0px) rotate(0deg); }
+        }
+
+        /* Hit / Fall Reaction */
+        #character.hit {
+            animation: hitAndFall 0.65s ease-in forwards !important;
+        }
+        @keyframes hitAndFall {
+            0% { transform: scale(1.1) rotate(0deg); filter: brightness(2) hue-rotate(-30deg); }
+            25% { transform: scale(1.15) rotate(-25deg) translateX(20px); }
+            100% { transform: translateY(350px) rotate(90deg) scale(0.7); opacity: 0; }
+        }
+
         #char-emoji { font-size: 110px; filter: drop-shadow(0 0 10px rgba(0,0,0,0.8)); }
         #char-img {
             display: none;
@@ -54,7 +102,7 @@
             position: fixed;
             top: 50%; left: 50%;
             transform: translate(-50%, -50%);
-            font-size: 50px;
+            font-size: 55px;
             color: rgba(255, 0, 0, 0.85);
             z-index: 4;
             pointer-events: none;
@@ -68,13 +116,13 @@
             animation: pop 0.15s ease-out;
         }
         @keyframes pop {
-            0% { transform: translate(-50%, -50%) scale(2); opacity: 1; }
+            0% { transform: translate(-50%, -50%) scale(2.2); opacity: 1; }
             100% { transform: translate(-50%, -50%) scale(1); opacity: 0.9; }
         }
         #flash {
             position: fixed;
             top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(255, 255, 200, 0.4);
+            background: rgba(255, 255, 180, 0.45);
             z-index: 5;
             pointer-events: none;
             display: none;
@@ -111,9 +159,9 @@
             top: 16px;
             right: 16px;
             z-index: 12;
-            background: rgba(0, 0, 0, 0.65);
+            background: rgba(0, 0, 0, 0.7);
             font-size: 18px;
-            padding: 10px 14px;
+            padding: 8px 13px;
             border: 1px solid rgba(255,255,255,0.3);
         }
 
@@ -123,15 +171,17 @@
             position: fixed;
             top: 50%; left: 50%;
             transform: translate(-50%, -50%);
-            background: rgba(20, 20, 20, 0.95);
+            background: rgba(20, 20, 20, 0.96);
             color: white;
             padding: 20px;
             border-radius: 16px;
-            width: 88%;
-            max-width: 340px;
+            width: 90%;
+            max-width: 350px;
             z-index: 20;
             border: 1px solid #444;
             box-shadow: 0 10px 30px rgba(0,0,0,0.8);
+            max-height: 85vh;
+            overflow-y: auto;
         }
         #settings-panel h3 { margin-bottom: 14px; text-align: center; font-size: 18px; }
         .setting-group { margin-bottom: 14px; }
@@ -146,10 +196,23 @@
             color: white;
             font-size: 13px;
         }
+        #audio-count {
+            font-size: 12px;
+            color: #2ed573;
+            margin-top: 6px;
+            font-weight: bold;
+        }
+        #btn-clear-audios {
+            background: #ff6b81;
+            font-size: 11px;
+            padding: 6px 10px;
+            margin-top: 6px;
+            display: none;
+        }
         #btn-save-close {
             width: 100%;
             background: #2ed573;
-            margin-top: 6px;
+            margin-top: 8px;
         }
     </style>
 </head>
@@ -159,39 +222,44 @@
     <div id="flash"></div>
     <div id="crosshair">⌖</div>
 
+    <!-- Score Counter -->
+    <div id="score-board">Hits: <span id="score">0</span></div>
+
     <!-- Top Right Settings Button -->
     <button id="btn-settings" onclick="toggleSettings()">⚙️</button>
 
-    <!-- Custom Photo / Audio Settings Panel -->
+    <!-- Settings Panel -->
     <div id="settings-panel">
-        <h3>⚙️ Apna Character Set Karo</h3>
+        <h3>⚙️ Apna Character & Audio</h3>
 
         <div class="setting-group">
-            <label>Character Photo chuno (PNG / JPG / GIF):</label>
+            <label>1. Character Photo (PNG / JPG / GIF):</label>
             <input type="file" id="img-input" accept="image/*">
         </div>
 
         <div class="setting-group">
-            <label>Funny Audio / Dialogue chuno (MP3 / WAV):</label>
-            <input type="file" id="audio-input" accept="audio/*">
+            <label>2. Audios chuno (10+ MP3/WAV ek saath ya baari-baari add karo):</label>
+            <input type="file" id="audio-input" accept="audio/*" multiple>
+            <div id="audio-count">Abhi 0 custom audio added hain</div>
+            <button id="btn-clear-audios" onclick="clearCustomAudios()">Saare Audios Hatao</button>
         </div>
 
         <div class="setting-group">
-            <label>Character ka Dialogue (Text):</label>
+            <label>3. Dialogue Text (optional):</label>
             <input type="text" id="text-input" placeholder="Jaise: Oye! Kya dekh raha hai?">
         </div>
 
         <button id="btn-save-close" onclick="toggleSettings()">Save & Band Karo</button>
     </div>
 
-    <!-- Mode 1 Character -->
+    <!-- Character -->
     <div id="character">
         <div id="dialogue">Oye Hero! Kya dekh raha hai?</div>
         <div id="char-emoji">🤬</div>
         <img id="char-img" src="" alt="Character">
     </div>
 
-    <!-- Bottom Buttons -->
+    <!-- Bottom Controls -->
     <div class="controls">
         <button id="btn-char" onclick="triggerCharacter()">1. Character Bulao</button>
         <button id="btn-mode" onclick="toggleShootMode()">2. Shooting Mode</button>
@@ -206,23 +274,33 @@
         const charImg = document.getElementById('char-img');
         const crosshair = document.getElementById('crosshair');
         const flash = document.getElementById('flash');
+        const scoreEl = document.getElementById('score');
         const btnMode = document.getElementById('btn-mode');
         const btnClear = document.getElementById('btn-clear');
         const settingsPanel = document.getElementById('settings-panel');
 
         const imgInput = document.getElementById('img-input');
         const audioInput = document.getElementById('audio-input');
+        const audioCountEl = document.getElementById('audio-count');
+        const btnClearAudios = document.getElementById('btn-clear-audios');
         const textInput = document.getElementById('text-input');
 
         let shootMode = false;
-        let customAudioUrl = null;
+        let score = 0;
+        let characterVisible = false;
+        let hideTimer = null;
+
+        // Multiple Audios Queue
+        let customAudios = []; // Store object URLs
+        let playedIndices = [];
         let currentAudio = null;
 
         const defaultLines = [
             "Oye! Camera mere upar mat ghuma!",
             "Chup chap phone band kar de!",
             "Bada aaya video banane wala!",
-            "Bhaag yahan se, nahi toh..."
+            "Bhaag yahan se, nahi toh...",
+            "Arre bhai bhai bhai, ruko!"
         ];
 
         // Start Back Camera
@@ -232,7 +310,7 @@
         }).then(stream => {
             video.srcObject = stream;
         }).catch(err => {
-            alert("Camera permission do ya HTTPS par open karo! Error: " + err.message);
+            alert("Camera permission Allow karo! Error: " + err.message);
         });
 
         // Open / Close Settings
@@ -254,44 +332,77 @@
             }
         });
 
-        // Handle Custom Audio Upload
+        // Handle Multiple Custom Audio Uploads (10+ supported)
         audioInput.addEventListener('change', (e) => {
-            const file = e.target.files[0];
-            if (file) {
-                if (customAudioUrl) URL.revokeObjectURL(customAudioUrl);
-                customAudioUrl = URL.createObjectURL(file);
-            }
+            const files = Array.from(e.target.files);
+            files.forEach(file => {
+                customAudios.push(URL.createObjectURL(file));
+            });
+            updateAudioCount();
+            audioInput.value = ''; // Reset input so user can add more later
         });
 
-        // Mode 1: Character popup & dialogue
-        function triggerCharacter() {
-            const customText = textInput.value.trim();
-            if (customText !== "") {
-                dialogue.innerText = customText;
-            } else {
-                dialogue.innerText = defaultLines[Math.floor(Math.random() * defaultLines.length)];
+        function clearCustomAudios() {
+            customAudios.forEach(url => URL.revokeObjectURL(url));
+            customAudios = [];
+            playedIndices = [];
+            updateAudioCount();
+        }
+
+        function updateAudioCount() {
+            audioCountEl.innerText = `Abhi ${customAudios.length} custom audio added hain`;
+            btnClearAudios.style.display = customAudios.length > 0 ? 'inline-block' : 'none';
+        }
+
+        // Pick a non-repeating random audio each time
+        function getNextAudioUrl() {
+            if (customAudios.length === 0) return null;
+            if (playedIndices.length >= customAudios.length) {
+                playedIndices = []; // Sab baj jane ke baad dobara shuru
             }
+            let available = [];
+            for (let i = 0; i < customAudios.length; i++) {
+                if (!playedIndices.includes(i)) available.push(i);
+            }
+            const pick = available[Math.floor(Math.random() * available.length)];
+            playedIndices.push(pick);
+            return customAudios[pick];
+        }
 
+        // Mode 1: Character walk in & play different audio every time
+        function triggerCharacter() {
+            if (hideTimer) clearTimeout(hideTimer);
+
+            const customText = textInput.value.trim();
+            dialogue.innerText = customText !== "" ? customText : defaultLines[Math.floor(Math.random() * defaultLines.length)];
+
+            character.classList.remove('hit');
+            character.classList.remove('show');
+            void character.offsetWidth; // Restart animation
             character.classList.add('show');
+            characterVisible = true;
 
-            // Play custom audio if uploaded, else default beep sound
-            if (customAudioUrl) {
+            const audioUrl = getNextAudioUrl();
+            if (audioUrl) {
                 if (currentAudio) {
                     currentAudio.pause();
                     currentAudio.currentTime = 0;
                 }
-                currentAudio = new Audio(customAudioUrl);
+                currentAudio = new Audio(audioUrl);
                 currentAudio.play();
             } else {
-                playSound(300, 120, 0.25, 'sawtooth');
+                playSound(280 + Math.random() * 120, 110, 0.25, 'sawtooth');
             }
 
-            setTimeout(() => {
-                character.classList.remove('show');
-            }, 3000);
+            hideTimer = setTimeout(() => {
+                if (characterVisible) {
+                    character.classList.remove('show');
+                    characterVisible = false;
+                }
+            }, 3500);
         }
 
-        // Toggle Mode 2: Shooting Mode
+        // Toggle Shooting Mode
         function toggleShootMode() {
             shootMode = !shootMode;
             if (shootMode) {
@@ -307,28 +418,52 @@
             }
         }
 
-        // Tap anywhere to fire in Shooting Mode
+        // Shooting & Character Hit Logic
         document.body.addEventListener('click', (e) => {
             if (!shootMode || e.target.closest('button') || e.target.closest('#settings-panel')) return;
+
+            // Screen Shake & Flash
+            document.body.classList.remove('shake-screen');
+            void document.body.offsetWidth;
+            document.body.classList.add('shake-screen');
 
             flash.style.display = 'block';
             setTimeout(() => flash.style.display = 'none', 70);
 
-            playSound(600, 80, 0.12, 'square');
+            // Gun Boom Sound
+            playGunSound();
 
+            // Bullet burst mark
             const mark = document.createElement('div');
             mark.className = 'bullet-mark';
             mark.innerText = '💥';
             mark.style.left = e.clientX + 'px';
             mark.style.top = e.clientY + 'px';
             document.body.appendChild(mark);
+
+            // Check if Character was hit!
+            if (characterVisible && e.target.closest('#character')) {
+                score++;
+                scoreEl.innerText = score;
+                characterVisible = false;
+                if (hideTimer) clearTimeout(hideTimer);
+                if (currentAudio) currentAudio.pause();
+
+                dialogue.innerText = "Aaaah! Lag gayi! 😭";
+                character.classList.add('hit');
+                playSound(500, 90, 0.4, 'sawtooth'); // Fall sound
+
+                setTimeout(() => {
+                    character.classList.remove('show', 'hit');
+                }, 700);
+            }
         });
 
         function clearMarks() {
             document.querySelectorAll('.bullet-mark').forEach(el => el.remove());
         }
 
-        // Built-in Sound Generator
+        // Built-in Sound Effects
         function playSound(startFreq, endFreq, duration, type) {
             const ctx = new (window.AudioContext || window.webkitAudioContext)();
             const osc = ctx.createOscillator();
@@ -342,6 +477,11 @@
             gain.connect(ctx.destination);
             osc.start();
             osc.stop(ctx.currentTime + duration);
+        }
+
+        function playGunSound() {
+            playSound(180, 40, 0.15, 'square');
+            setTimeout(() => playSound(600, 120, 0.08, 'sawtooth'), 20);
         }
     </script>
 </body>
